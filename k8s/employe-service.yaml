@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: employe-service
+  namespace: employe-app
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: employe-service
+
+  template:
+    metadata:
+      labels:
+        app: employe-service
+
+    spec:
+      imagePullSecrets:
+      - name: artifact-registry-secret
+      
+      containers:
+      - name: employe-service
+
+        image: image: us-central1-docker.pkg.dev/kubernetes-hap/employe-repo/employe-service:v3
+
+        ports:
+        - containerPort: 4001
+
+        env:
+        - name: DB_HOST
+          value: mysql-service
+
+        - name: DB_USER
+          value: root
+
+        - name: DB_PASSWORD
+          value: root123
+
+        - name: DB_NAME
+          value: employe_db
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: employe-service
+  namespace: employe-app
+
+spec:
+  selector:
+    app: employe-service
+
+  ports:
+    - port: 4001
+      targetPort: 4001

@@ -1,0 +1,101 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: employe_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - employe_network
+
+  employe-service:
+    build: ./services/employe-service
+    container_name: employe_service
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      - DB_HOST=mysql
+      - DB_USER=root
+      - DB_PASSWORD=
+      - DB_NAME=employe_db
+      - PORT=3001
+    depends_on:
+      - mysql
+    networks:
+      - employe_network
+
+  salaire-service:
+    build: ./services/salaire-service
+    container_name: salaire_service
+    restart: always
+    ports:
+      - "3002:3002"
+    environment:
+      - DB_HOST=mysql
+      - DB_USER=root
+      - DB_PASSWORD=
+      - DB_NAME=employe_db
+      - PORT=3002
+    depends_on:
+      - mysql
+    networks:
+      - employe_network
+
+  stat-service:
+    build: ./services/stat-service
+    container_name: stat_service
+    restart: always
+    ports:
+      - "3003:3003"
+    environment:
+      - DB_HOST=mysql
+      - DB_USER=root
+      - DB_PASSWORD=
+      - DB_NAME=employe_db
+      - PORT=3003
+    depends_on:
+      - mysql
+    networks:
+      - employe_network
+
+  gateway:
+    build: ./gateway
+    container_name: api_gateway
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - EMPLOYE_SERVICE_URL=http://employe-service:3001
+      - SALAIRE_SERVICE_URL=http://salaire-service:3002
+      - STAT_SERVICE_URL=http://stat-service:3003
+    depends_on:
+      - employe-service
+      - salaire-service
+      - stat-service
+    networks:
+      - employe_network
+
+  frontend:
+    build: ./frontend
+    container_name: react_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - gateway
+    networks:
+      - employe_network
+
+networks:
+  employe_network:
+    driver: bridge
+
+volumes:
+  mysql_data:

@@ -1,0 +1,8 @@
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: employe-cert
+  namespace: employe-app
+spec:
+  domains:
+    - employe-ken-ful.duckdns.org

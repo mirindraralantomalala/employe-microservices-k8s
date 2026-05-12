@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: salaire-service
+  namespace: employe-app
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: salaire-service
+
+  template:
+    metadata:
+      labels:
+        app: salaire-service
+
+    spec:
+      containers:
+      - name: salaire-service
+
+        image: us-central1-docker.pkg.dev/kubernetes-hap/employe-repo/salaire-service:v3
+
+        ports:
+        - containerPort: 4002
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: salaire-service
+  namespace: employe-app
+
+spec:
+  selector:
+    app: salaire-service
+
+  ports:
+    - port: 4002
+      targetPort: 4002
