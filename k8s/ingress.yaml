@@ -1,5 +1,6 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
+
 metadata:
   name: employe-ingress
   namespace: employe-app
@@ -10,6 +11,6 @@ metadata:
 spec:
   defaultBackend:
     service:
-      name: frontend-service
+      name: gateway
       port:
-        number: 80
+        number: 5000

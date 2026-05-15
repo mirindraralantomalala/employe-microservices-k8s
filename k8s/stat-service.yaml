@@ -23,8 +23,30 @@ spec:
 
         image: us-central1-docker.pkg.dev/kubernetes-hap/employe-repo/stat-service:v3
 
+        resources:
+           requests:
+             cpu: "100m"
+             memory: "128Mi"
+
+           limits:
+             cpu: "500m"
+             memory: "512Mi"
+
         ports:
-        - containerPort: 4003
+        - containerPort: 3003
+        
+        env:
+        - name: DB_HOST
+          value: mysql-service
+
+        - name: DB_USER
+          value: root
+
+        - name: DB_PASSWORD
+          value: root123
+
+        - name: DB_NAME
+          value: employe_db
 
 ---
 apiVersion: v1
@@ -39,4 +61,4 @@ spec:
 
   ports:
     - port: 4003
-      targetPort: 4003
+      targetPort: 3003

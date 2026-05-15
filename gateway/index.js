@@ -6,9 +6,9 @@ const morgan = require('morgan');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const EMPLOYE_SERVICE_URL = process.env.EMPLOYE_SERVICE_URL || 'http://employe-service:3001';
-const SALAIRE_SERVICE_URL = process.env.SALAIRE_SERVICE_URL || 'http://salaire-service:3002';
-const STAT_SERVICE_URL = process.env.STAT_SERVICE_URL || 'http://stat-service:3003';
+const EMPLOYE_SERVICE_URL = process.env.EMPLOYE_SERVICE_URL || 'http://employe-service:4001';
+const SALAIRE_SERVICE_URL = process.env.SALAIRE_SERVICE_URL || 'http://salaire-service:4002';
+const STAT_SERVICE_URL = process.env.STAT_SERVICE_URL || 'http://stat-service:4003';
 
 app.use(cors({
   origin: '*',
@@ -51,8 +51,12 @@ app.use('/api/stats', createProxyMiddleware({
   }
 }));
 
-app.get('/health', (req, res) => {
-  res.json({ status: 'API Gateway is running', port: PORT });
+// app.get('/health', (req, res) => {
+//   res.json({ status: 'API Gateway is running', port: PORT });
+// });
+
+app.get('/', (req, res ) => {
+  res.json(200).send('Gateway is ok');
 });
 
 app.listen(PORT, () => {

@@ -3,6 +3,7 @@ kind: Deployment
 metadata:
   name: employe-service
   namespace: employe-app
+
 spec:
   replicas: 2
 
@@ -17,28 +18,38 @@ spec:
 
     spec:
       imagePullSecrets:
-      - name: artifact-registry-secret
-      
+        - name: artifact-registry-secret
+
       containers:
-      - name: employe-service
+        - name: employe-service
+        
+          image: us-central1-docker.pkg.dev/kubernetes-hap/employe-repo/employe-service:v3
+          
+          resources:
+             requests:
+               cpu: "100m"
+               memory: "128Mi"
 
-        image: image: us-central1-docker.pkg.dev/kubernetes-hap/employe-repo/employe-service:v3
+             limits:
+               cpu: "500m"
+               memory: "512Mi"
 
-        ports:
-        - containerPort: 4001
+          ports:
+            - containerPort: 3001
 
-        env:
-        - name: DB_HOST
-          value: mysql-service
+          env:
+            - name: DB_HOST
+              value: mysql-service
 
-        - name: DB_USER
-          value: root
+            - name: DB_USER
+              value: root
 
-        - name: DB_PASSWORD
-          value: root123
+            - name: DB_PASSWORD
+              value: root123
 
-        - name: DB_NAME
-          value: employe_db
+            - name: DB_NAME
+              value: employe_db
+
 
 ---
 apiVersion: v1
@@ -53,4 +64,4 @@ spec:
 
   ports:
     - port: 4001
-      targetPort: 4001
+      targetPort: 3001
